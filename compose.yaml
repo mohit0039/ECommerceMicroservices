@@ -1,0 +1,23 @@
+services:
+  orders:
+    build:
+      context: ./src/OrderService
+      dockerfile: Dockerfile
+    image: orderservice:1.0
+    container_name: orders-service
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      InventoryUrl: http://inventory:8080
+    depends_on:
+      - inventory
+
+  inventory:
+    build:
+      context: ./src/InventoryService
+      dockerfile: Dockerfile
+    image: inventoryservice:1.0
+    container_name: inventory-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
