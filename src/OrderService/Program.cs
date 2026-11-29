@@ -1,7 +1,19 @@
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddHttpClient();
+//builder.Services.AddHttpClient();
+var inventoryUrl = builder.Configuration["InventoryUrl"];
+
+if (string.IsNullOrWhiteSpace(inventoryUrl))
+{
+    throw new InvalidOperationException(
+        "InventoryUrl configuration is missing.");
+}
+
+builder.Services.AddHttpClient("InventoryService", client =>
+{
+    client.BaseAddress = new Uri(inventoryUrl);
+}).AddStandardResilienceHandler();
 
 var app = builder.Build();
 
@@ -19,17 +31,14 @@ app.MapGet("/api/orders", () =>
 });
 
 app.MapGet("/api/orders/inventory", async (
-    IHttpClientFactory httpClientFactory,
-    IConfiguration configuration) =>
+    IHttpClientFactory httpClientFactory) =>
 {
-    var inventoryUrl = configuration["InventoryUrl"];
-
-    var client = httpClientFactory.CreateClient();
+    var client = httpClientFactory.CreateClient("InventoryService");
 
     try
     {
         var inventory = await client.GetFromJsonAsync<object>(
-            $"{inventoryUrl}/api/inventory");
+            "/api/inventory");
 
         return Results.Ok(inventory);
     }
