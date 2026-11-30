@@ -1,3 +1,6 @@
+using Polly.CircuitBreaker;
+using Polly.Timeout;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,7 +16,15 @@ if (string.IsNullOrWhiteSpace(inventoryUrl))
 builder.Services.AddHttpClient("InventoryService", client =>
 {
     client.BaseAddress = new Uri(inventoryUrl);
-}).AddStandardResilienceHandler();
+}).AddStandardResilienceHandler(options => 
+{
+    options.CircuitBreaker.FailureRatio = 0.5;
+    options.CircuitBreaker.MinimumThroughput = 2;
+    options.CircuitBreaker.SamplingDuration =
+        TimeSpan.FromSeconds(20);
+    options.CircuitBreaker.BreakDuration =
+        TimeSpan.FromSeconds(10);
+});
 
 var app = builder.Build();
 
@@ -41,6 +52,18 @@ app.MapGet("/api/orders/inventory", async (
             "/api/inventory");
 
         return Results.Ok(inventory);
+    }
+    catch (BrokenCircuitException)
+    {
+        return Results.Problem(
+            "Inventory Service is temporarily unavailable. Please try again later.",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    catch (TimeoutRejectedException)
+    {
+        return Results.Problem(
+            "Inventory Service request timed out.",
+            statusCode: StatusCodes.Status504GatewayTimeout);
     }
     catch (HttpRequestException)
     {
