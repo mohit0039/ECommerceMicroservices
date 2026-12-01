@@ -16,15 +16,7 @@ if (string.IsNullOrWhiteSpace(inventoryUrl))
 builder.Services.AddHttpClient("InventoryService", client =>
 {
     client.BaseAddress = new Uri(inventoryUrl);
-}).AddStandardResilienceHandler(options => 
-{
-    options.CircuitBreaker.FailureRatio = 0.5;
-    options.CircuitBreaker.MinimumThroughput = 2;
-    options.CircuitBreaker.SamplingDuration =
-        TimeSpan.FromSeconds(20);
-    options.CircuitBreaker.BreakDuration =
-        TimeSpan.FromSeconds(10);
-});
+}).AddStandardResilienceHandler();
 
 var app = builder.Build();
 
