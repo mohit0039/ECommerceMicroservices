@@ -8,10 +8,14 @@ services:
     ports:
       - "8080:8080"
     environment:
+      ConnectionStrings__OrdersDb: "Server=sqlserver,1433;Database=OrdersDb;User Id=sa;Password=${SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;"
       ASPNETCORE_ENVIRONMENT: Development
       InventoryUrl: http://inventory:8080
     depends_on:
-      - inventory
+      sqlserver:
+        condition: service_started
+      inventory:
+        condition: service_started
 
   inventory:
     build:
@@ -20,4 +24,22 @@ services:
     image: inventoryservice:1.0
     container_name: inventory-service
     environment:
+      ConnectionStrings__InventoryDb: "Server=sqlserver,1433;Database=InventoryDb;User Id=sa;Password=${SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;"
       ASPNETCORE_ENVIRONMENT: Development
+    depends_on:
+      sqlserver:
+        condition: service_started
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "${SA_PASSWORD}"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
+volumes:
+  sqlserver_data:

@@ -4,7 +4,7 @@ A containerized e-commerce application built using ASP.NET Core and .NET, demons
 
 The project currently consists of two independent services:
 
-- OderService: Handles order-related operations and communicates with InventoryService.
+- OrderService: Handles order-related operations and communicates with InventoryService.
 - InventoryService: Provides product inventory and stock information.
 
 Both services run independently in Docker containers and communicate over an internal Docker Compose network.

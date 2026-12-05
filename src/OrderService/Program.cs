@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using OrderService.Data;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
 
@@ -17,6 +19,20 @@ builder.Services.AddHttpClient("InventoryService", client =>
 {
     client.BaseAddress = new Uri(inventoryUrl);
 }).AddStandardResilienceHandler();
+
+
+var ordersConnectionString =
+    builder.Configuration.GetConnectionString("OrdersDb");
+
+if (string.IsNullOrWhiteSpace(ordersConnectionString))
+{
+    throw new InvalidOperationException(
+        "OrdersDb connection string is missing.");
+}
+
+builder.Services.AddDbContext<OrdersDbContext>(options =>
+    options.UseSqlServer(ordersConnectionString));
+
 
 var app = builder.Build();
 
