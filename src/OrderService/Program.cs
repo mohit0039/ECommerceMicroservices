@@ -33,8 +33,21 @@ if (string.IsNullOrWhiteSpace(ordersConnectionString))
 builder.Services.AddDbContext<OrdersDbContext>(options =>
     options.UseSqlServer(ordersConnectionString));
 
+builder.Services.AddControllers();
+
+// Swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.MapControllers();
 
 app.MapGet("/", () => "Order Service is running.");
 
