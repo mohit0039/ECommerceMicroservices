@@ -2,22 +2,23 @@
 using Azure.Messaging.ServiceBus;
 using Microsoft.EntityFrameworkCore;
 using OrderService.Data;
+using OrderService.Messaging;
 
 namespace OrderService.BackgroundServices;
 
 public class OutboxBackgroundService : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
-    private readonly ServiceBusClient _serviceBusClient;
+    private readonly OrderEventPublisher _eventPublisher;
     private readonly ILogger<OutboxBackgroundService> _logger;
 
     public OutboxBackgroundService(
         IServiceScopeFactory scopeFactory,
-        ServiceBusClient serviceBusClient,
+        OrderEventPublisher eventPublisher,
         ILogger<OutboxBackgroundService> logger)
     {
         _scopeFactory = scopeFactory;
-        _serviceBusClient = serviceBusClient;
+        _eventPublisher = eventPublisher;
         _logger = logger;
     }
 
@@ -58,25 +59,12 @@ public class OutboxBackgroundService : BackgroundService
         if (messages.Count == 0)
             return;
 
-        await using var sender =
-            _serviceBusClient.CreateSender("orders");
-
         foreach (var message in messages)
         {
             try
             {
-                var serviceBusMessage = new ServiceBusMessage(
-                    message.Content)
-                {
-                    ContentType = "application/json",
-                    Subject = message.Type.ToString(),
-                    MessageId = message.Id.ToString()
-                };
-
-                await sender.SendMessageAsync(
-                    serviceBusMessage,
-                    cancellationToken);
-
+                await _eventPublisher.PublishAsync("orders", message.Id, message.Type.ToString(), message.Content, cancellationToken);
+                
                 message.ProcessedOnUtc = DateTime.UtcNow;
                 message.Error = null;
 
@@ -85,6 +73,11 @@ public class OutboxBackgroundService : BackgroundService
                 _logger.LogInformation(
                     "Published Outbox message {MessageId}",
                     message.Id);
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
             }
             catch (Exception ex)
             {
