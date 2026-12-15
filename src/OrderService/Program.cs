@@ -1,10 +1,29 @@
+using Azure.Messaging.ServiceBus;
 using Microsoft.EntityFrameworkCore;
+using OrderService.BackgroundServices;
 using OrderService.Data;
+using OrderService.Messaging;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+var serviceBusConnectionString =
+    builder.Configuration.GetConnectionString("ServiceBus");
+
+if (string.IsNullOrWhiteSpace(serviceBusConnectionString))
+{
+    throw new InvalidOperationException(
+        "ServiceBus connection string is missing.");
+}
+
+builder.Services.AddHostedService<OutboxBackgroundService>();
+
+builder.Services.AddSingleton(
+    new ServiceBusClient(serviceBusConnectionString));
+
+builder.Services.AddSingleton<OrderEventPublisher>();
 
 //builder.Services.AddHttpClient();
 var inventoryUrl = builder.Configuration["InventoryUrl"];

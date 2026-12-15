@@ -11,5 +11,6 @@ namespace OrderService.Data
         }
 
         public DbSet<Order> Orders => Set<Order>();
+        public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     }
 }

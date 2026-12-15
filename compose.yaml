@@ -83,6 +83,21 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+  
+  servicebus-emulator:
+    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:latest
+    container_name: servicebus-emulator
+    pull_policy: always
+    ports:
+      - "5672:5672"
+      - "5300:5300"
+    volumes:
+      - "./infra/servicebus/Config.json:/ServiceBus_Emulator/ConfigFiles/Config.json"
+    environment:
+      SQL_SERVER: host.docker.internal:1433
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD}"
+      ACCEPT_EULA: "Y"
+      EMULATOR_HTTP_PORT: "5300"
 
 volumes:
   sqlserver_data:
