@@ -13,12 +13,10 @@ namespace OrderService.Controllers
     public class OrderController : ControllerBase
     {
         private readonly OrdersDbContext _context;
-        private readonly OrderEventPublisher _eventPublisher;
 
-        public OrderController(OrdersDbContext context, OrderEventPublisher eventPublisher)
+        public OrderController(OrdersDbContext context)
         {
             _context = context;
-            _eventPublisher = eventPublisher;
         }
 
         [HttpGet("{id:int}")]
@@ -53,7 +51,7 @@ namespace OrderService.Controllers
             var orderEvent = new
             {
                 EventId = Guid.NewGuid(),
-                EventType = OutboxEventType.OrderCancelled,
+                EventType = OutboxEventType.OrderCreated,
                 OrderId = order.Id,
                 order.ProductId,
                 order.Quantity,
