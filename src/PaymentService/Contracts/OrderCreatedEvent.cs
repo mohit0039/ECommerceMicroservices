@@ -1,5 +1,4 @@
-﻿using PaymentService.Enums;
-
+﻿
 namespace PaymentService.Contracts
 {
     public class OrderCreatedEvent
