@@ -1,7 +1,6 @@
-﻿
-using Azure.Messaging.ServiceBus;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using OrderService.Data;
+using OrderService.Enums;
 using OrderService.Messaging;
 
 namespace OrderService.BackgroundServices;
@@ -22,8 +21,7 @@ public class OutboxBackgroundService : BackgroundService
         _logger = logger;
     }
 
-    protected override async Task ExecuteAsync(
-        CancellationToken stoppingToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation("Outbox background service started.");
 
@@ -33,13 +31,28 @@ public class OutboxBackgroundService : BackgroundService
             {
                 await ProcessOutboxMessagesAsync(stoppingToken);
             }
+            catch (OperationCanceledException)
+                when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing Outbox messages.");
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+            }
+            catch (OperationCanceledException)
+                when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
         }
+
+        _logger.LogInformation("Outbox background service stopped.");
     }
 
     private async Task ProcessOutboxMessagesAsync(
@@ -63,16 +76,24 @@ public class OutboxBackgroundService : BackgroundService
         {
             try
             {
-                await _eventPublisher.PublishAsync("orders", message.Id, message.Type.ToString(), message.Content, cancellationToken);
-                
+                var eventType = GetIntegrationEventName(message.Type);
+
+                await _eventPublisher.PublishAsync(
+                    "orders",
+                    message.Id,
+                    eventType,
+                    message.Content,
+                    cancellationToken);
+
                 message.ProcessedOnUtc = DateTime.UtcNow;
                 message.Error = null;
 
                 await dbContext.SaveChangesAsync(cancellationToken);
 
                 _logger.LogInformation(
-                    "Published Outbox message {MessageId}",
-                    message.Id);
+                    "Published Outbox message {MessageId} with event type {EventType}",
+                    message.Id,
+                    eventType);
             }
             catch (OperationCanceledException)
                 when (cancellationToken.IsCancellationRequested)
@@ -91,5 +112,20 @@ public class OutboxBackgroundService : BackgroundService
                     message.Id);
             }
         }
+    }
+
+    private static string GetIntegrationEventName(OutboxEventType eventType)
+    {
+        return eventType switch
+        {
+            OutboxEventType.OrderCreated =>
+                IntegrationEventTypes.OrderCreated,
+
+            OutboxEventType.OrderCancelled =>
+                IntegrationEventTypes.OrderCancelled,
+
+            _ => throw new NotSupportedException(
+                $"Unsupported Outbox event type: {eventType}")
+        };
     }
 }

@@ -1,6 +1,4 @@
 ﻿using Azure.Messaging.ServiceBus;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
-using System.Text.Json;
 
 namespace OrderService.Messaging
 {
