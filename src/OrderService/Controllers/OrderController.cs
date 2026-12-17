@@ -48,10 +48,12 @@ namespace OrderService.Controllers
 
             await _context.SaveChangesAsync();
 
+            var eventId = Guid.NewGuid();
+
             var orderEvent = new
             {
-                EventId = Guid.NewGuid(),
-                EventType = OutboxEventType.OrderCreated,
+                EventId = eventId,
+                EventType = IntegrationEventTypes.OrderCreated,
                 OrderId = order.Id,
                 order.ProductId,
                 order.Quantity,
@@ -60,7 +62,7 @@ namespace OrderService.Controllers
 
             var outboxMessage = new OutboxMessage
             {
-                Id = Guid.NewGuid(),
+                Id = eventId,
                 Type = OutboxEventType.OrderCreated,
                 Content = System.Text.Json.JsonSerializer.Serialize(orderEvent),
                 OccurredOnUtc = DateTime.UtcNow

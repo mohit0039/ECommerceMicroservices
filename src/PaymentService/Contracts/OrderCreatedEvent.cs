@@ -6,7 +6,7 @@ namespace PaymentService.Contracts
     {
         public Guid EventId { get; set; }
 
-        public IntegrationEventType EventType { get; set; }
+        public string EventType { get; set; } = string.Empty;
 
         public int OrderId { get; set; }
 
