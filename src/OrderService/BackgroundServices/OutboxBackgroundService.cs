@@ -10,7 +10,7 @@ public class OutboxBackgroundService : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly OrderEventPublisher _eventPublisher;
     private readonly ILogger<OutboxBackgroundService> _logger;
-
+    
     public OutboxBackgroundService(
         IServiceScopeFactory scopeFactory,
         OrderEventPublisher eventPublisher,

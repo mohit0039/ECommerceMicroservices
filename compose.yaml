@@ -60,6 +60,8 @@ services:
     environment:
       ConnectionStrings__PaymentsDb: "Server=sqlserver,1433;Database=PaymentsDb;User Id=sa;Password=${SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;"
       ASPNETCORE_ENVIRONMENT: Development
+      ServiceBus__ConnectionString: "Endpoint=sb://servicebus-emulator;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;"
+      ServiceBus__QueueName: "orders"
     depends_on:
       sqlserver:
         condition: service_healthy

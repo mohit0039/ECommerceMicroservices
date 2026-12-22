@@ -8,6 +8,7 @@ public class PaymentsDbContext(DbContextOptions<PaymentsDbContext> options)
     : DbContext(options)
 {
     public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<ProcessedMessage> ProcessedMessages => Set<ProcessedMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -20,6 +21,18 @@ public class PaymentsDbContext(DbContextOptions<PaymentsDbContext> options)
 
             entity.Property(p => p.Status)
                 .HasConversion<int>();
+        });
+
+        modelBuilder.Entity<ProcessedMessage>(entity =>
+        {
+            entity.ToTable("ProcessedMessages");
+
+            entity.HasIndex(pm => pm.EventId)
+                .IsUnique();
+
+            entity.Property(pm => pm.EventType)
+                .IsRequired()
+                .HasMaxLength(100);
         });
     }
 }

@@ -1,4 +1,6 @@
+using Azure.Messaging.ServiceBus;
 using Microsoft.EntityFrameworkCore;
+using PaymentService.BackgroundServices;
 using PaymentService.Data;
 
 namespace PaymentService
@@ -19,6 +21,23 @@ namespace PaymentService
                 options.UseSqlServer(
                     builder.Configuration.GetConnectionString("PaymentsDb")));
 
+            var serviceBusConnectionString = builder.Configuration["ServiceBus:ConnectionString"];
+
+            if(string.IsNullOrWhiteSpace(serviceBusConnectionString))
+            {
+                throw new InvalidOperationException("Service Bus connection string is not configured.");
+            }
+
+            var queueName = builder.Configuration["ServiceBus:QueueName"];
+
+            if(string.IsNullOrWhiteSpace(queueName))
+            {
+                throw new InvalidOperationException("Service Bus queue name is not configured.");
+            }
+
+            builder.Services.AddSingleton(new ServiceBusClient(serviceBusConnectionString));
+
+            builder.Services.AddHostedService<OrderCreatedConsumer>();
             var app = builder.Build();
 
             if(app.Environment.IsDevelopment())
