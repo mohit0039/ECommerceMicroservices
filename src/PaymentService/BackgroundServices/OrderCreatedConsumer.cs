@@ -35,7 +35,6 @@ namespace PaymentService.BackgroundServices
             try
             {
                 await _processor.StartProcessingAsync(stoppingToken);
-
                 _logger.LogInformation("OrderCreatedConsumer started");
 
                 await Task.Delay(Timeout.Infinite, stoppingToken);
@@ -43,11 +42,19 @@ namespace PaymentService.BackgroundServices
             catch (OperationCanceledException)
                 when (stoppingToken.IsCancellationRequested)
             {
-                await _processor.StopProcessingAsync(CancellationToken.None);
-
-                await _processor.DisposeAsync();
-
-                _logger.LogInformation("OrderCreatedConsumer stopped");
+                _logger.LogInformation("OrderCreatedConsumer issue occured");
+            }
+            finally
+            {
+                try
+                {
+                    await _processor.StopProcessingAsync(CancellationToken.None);
+                }
+                finally
+                {
+                    await _processor.DisposeAsync();
+                    _logger.LogInformation("OrderCreatedConsumer stopped");
+                }
             }
         }
 
