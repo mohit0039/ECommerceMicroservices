@@ -69,7 +69,7 @@ namespace PaymentService.BackgroundServices
             catch (JsonException ex)
             {
                 _logger.LogError(ex, "Invalid ordercreated event JSON. MessageId: {MessageId}", args.Message.MessageId);
-                await args.DeadLetterMessageAsync(args.Message, "Invalid JSON", ex.Message);
+                await args.DeadLetterMessageAsync(args.Message, "Invalid JSON", ex.Message, args.CancellationToken);
 
                 return;
             }
@@ -78,7 +78,7 @@ namespace PaymentService.BackgroundServices
                 orderEvent.EventType != IntegrationEventTypes.OrderCreated)
             {
                 _logger.LogError("Invalid ordercreated event received. MessageId: {MessageId}", args.Message.MessageId);
-                await args.DeadLetterMessageAsync(args.Message, "InvalidEvent", "Event Payload is missing required Information.");
+                await args.DeadLetterMessageAsync(args.Message, "InvalidEvent", "Event Payload is missing required Information.", args.CancellationToken);
 
                 return;
             }
@@ -93,7 +93,7 @@ namespace PaymentService.BackgroundServices
             if (alreadyProcessed) 
             {
                 _logger.LogInformation("Duplicate event detected. EventId: {EventId}", orderEvent.EventId);
-                await args.CompleteMessageAsync(args.Message);
+                await args.CompleteMessageAsync(args.Message, args.CancellationToken);
                 return;
             }
 
