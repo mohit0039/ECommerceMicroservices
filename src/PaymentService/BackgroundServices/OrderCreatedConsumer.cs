@@ -88,7 +88,7 @@ namespace PaymentService.BackgroundServices
             var dbContext = scope.ServiceProvider.GetRequiredService<PaymentsDbContext>();
 
             var alreadyProcessed = await dbContext.ProcessedMessages
-                .AnyAsync(pm => pm.EventId == orderEvent.EventId);
+                .AnyAsync(pm => pm.EventId == orderEvent.EventId, args.CancellationToken);
 
             if (alreadyProcessed) 
             {
@@ -108,13 +108,13 @@ namespace PaymentService.BackgroundServices
 
             try
             {
-                await dbContext.SaveChangesAsync();
+                await dbContext.SaveChangesAsync(args.CancellationToken);
             }
             catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
             {
                 //Another concurrent event may have inserted the event id. Hence verifying using same context
                 var eventExists = await dbContext.ProcessedMessages
-                    .AnyAsync(pm => pm.EventId == orderEvent.EventId);
+                    .AnyAsync(pm => pm.EventId == orderEvent.EventId, args.CancellationToken);
 
                 if (!eventExists) 
                 {
