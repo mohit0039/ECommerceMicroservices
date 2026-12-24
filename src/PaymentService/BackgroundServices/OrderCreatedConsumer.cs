@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using PaymentService.Contracts;
 using PaymentService.Data;
 using PaymentService.Models;
-using System.Drawing.Text;
 using System.Text.Json;
 
 namespace PaymentService.BackgroundServices
@@ -42,7 +41,7 @@ namespace PaymentService.BackgroundServices
             catch (OperationCanceledException)
                 when (stoppingToken.IsCancellationRequested)
             {
-                _logger.LogInformation("OrderCreatedConsumer issue occured");
+                _logger.LogInformation("OrderCreatedConsumer is stopping");
             }
             finally
             {
