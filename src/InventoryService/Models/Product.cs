@@ -7,4 +7,6 @@ public class Product
     public string Name { get; set; } = string.Empty;
 
     public int AvailableQuantity { get; set; }
+    
+    public decimal UnitPrice { get; set; }
 }

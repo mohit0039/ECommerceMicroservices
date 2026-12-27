@@ -124,7 +124,7 @@ namespace PaymentService.BackgroundServices
                 _logger.LogInformation("Duplicate event detected through unique constraint. EventId: {EventId}", orderEvent.EventId);
             }
 
-            await args.CompleteMessageAsync(args.Message);
+            await args.CompleteMessageAsync(args.Message, args.CancellationToken);
 
             _logger.LogInformation(
             "OrderCreated event processed. EventId: {EventId}, OrderId: {OrderId}, ProductId: {ProductId}, Quantity: {Quantity}",

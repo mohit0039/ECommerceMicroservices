@@ -66,5 +66,31 @@ namespace InventoryService.Controllers
                 request.Quantity
             });
         }
+
+        [HttpPost("products/lookup")]
+        public async Task<IActionResult> GetProducts([FromBody] ProductLookupRequest request, 
+            CancellationToken cancellationToken)
+        {
+            if (request.ProductIds.Any(id => id <= 0))
+            {
+                return BadRequest("Invalid Product IDs.");
+            }
+
+            var productIds = request.ProductIds.Distinct().ToList();
+
+            var products = await _context.Products
+                .AsNoTracking()
+                .Where(p => productIds.Contains(p.Id))
+                .Select(p => new
+                {
+                    p.Id,
+                    p.Name,
+                    p.UnitPrice,
+                    p.AvailableQuantity
+                })
+                .ToListAsync(cancellationToken);
+
+            return Ok(products);
+        }
     }
 }
